@@ -1,0 +1,21 @@
+# ArgoCD Application. Replace <you> with your GitHub username, then: kubectl apply -f application.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: shopeasy
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/<you>/shopeasy-manifests.git
+    targetRevision: main
+    path: k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: shopeasy
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

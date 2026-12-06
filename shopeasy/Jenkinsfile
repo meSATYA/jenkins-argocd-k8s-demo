@@ -1,0 +1,70 @@
+// Replace <ACCOUNT_ID> and <you> before running.
+pipeline {
+    agent { label 'build-agent' }
+
+    environment {
+        AWS_REGION   = 'ap-south-1'
+        ECR_REGISTRY = '<ACCOUNT_ID>.dkr.ecr.ap-south-1.amazonaws.com'
+        ECR_URI      = "${ECR_REGISTRY}/shopeasy"
+        IMAGE_TAG    = "${BUILD_NUMBER}"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps { checkout scm }
+        }
+
+        stage('Build') {
+            steps { sh 'mvn -B clean compile' }
+        }
+
+        stage('Test') {
+            steps { sh 'mvn -B test' }
+            post {
+                always { junit 'target/surefire-reports/*.xml' }
+            }
+        }
+
+        stage('Package') {
+            steps { sh 'mvn -B package -DskipTests' }
+        }
+
+        stage('Docker Build') {
+            steps { sh 'docker build -t ${ECR_URI}:${IMAGE_TAG} .' }
+        }
+
+        stage('Push to ECR') {
+            steps {
+                sh '''
+                  aws ecr get-login-password --region ${AWS_REGION} | \
+                    docker login --username AWS --password-stdin ${ECR_REGISTRY}
+                  docker push ${ECR_URI}:${IMAGE_TAG}
+                '''
+            }
+        }
+
+        stage('Update Manifest (GitOps)') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'github-creds',
+                        usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
+                    sh '''
+                      rm -rf manifests
+                      git clone https://${GIT_USER}:${GIT_TOKEN}@github.com/<you>/shopeasy-manifests.git manifests
+                      cd manifests
+                      sed -i "s|image: .*|image: ${ECR_URI}:${IMAGE_TAG}|" k8s/deployment.yaml
+                      git config user.email "jenkins@demo.local"
+                      git config user.name "jenkins"
+                      git commit -am "Deploy shopeasy image ${IMAGE_TAG}"
+                      git push origin main
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        success { echo "Image ${IMAGE_TAG} built, pushed and manifest updated" }
+        failure { echo 'Pipeline failed' }
+        always  { sh 'docker image prune -f || true' }
+    }
+}

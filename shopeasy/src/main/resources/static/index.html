@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>ShopEasy</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 40px auto; }
+    h1 { color: #1a73e8; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <h1>ShopEasy</h1>
+  <p>Version 1.0 - Welcome to our store!</p>
+  <div id="list"></div>
+  <script>
+    fetch('/api/products').then(r => r.json()).then(items => {
+      document.getElementById('list').innerHTML = items
+        .map(p => `<div class="card"><b>${p.name}</b> - Rs. ${p.price}</div>`).join('');
+    });
+  </script>
+</body>
+</html>
