@@ -15,22 +15,34 @@ pipeline {
         }
 
         stage('Build') {
-            steps { sh 'mvn -B clean compile' }
+            steps {
+                dir('shopeasy') { 
+                    sh 'mvn -B clean compile' }
+            }
         }
 
         stage('Test') {
-            steps { sh 'mvn -B test' }
+            steps {
+                dir('shopeasy') {  
+                    sh 'mvn -B test' }
+            }        
             post {
                 always { junit 'target/surefire-reports/*.xml' }
             }
         }
 
         stage('Package') {
-            steps { sh 'mvn -B package -DskipTests' }
+            steps {
+                dir('shopeasy') {  
+                    sh 'mvn -B package -DskipTests' }
+            }        
         }
 
         stage('Docker Build') {
-            steps { sh 'docker build -t ${ECR_URI}:${IMAGE_TAG} .' }
+            steps {
+                dir('shopeasy') {  
+                    sh 'docker build -t ${ECR_URI}:${IMAGE_TAG} .' }
+            }
         }
 
         stage('Push to ECR') {
