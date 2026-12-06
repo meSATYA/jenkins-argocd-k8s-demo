@@ -41,7 +41,7 @@ pipeline {
         stage('Docker Build') {
             steps {
                 dir('shopeasy') {  
-                    sh 'docker build -t ${ECR_URI}:${IMAGE_TAG} .' }
+                    sh 'sudo docker build -t ${ECR_URI}:${IMAGE_TAG} .' }
             }
         }
 
