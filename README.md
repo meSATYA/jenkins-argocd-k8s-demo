@@ -194,13 +194,9 @@ curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o awscliv2.zip
 unzip -q awscliv2.zip && sudo ./aws/install
 ```
 
-In the Jenkins UI, go to **Nodes -> build-agent-1 -> Disconnect**, then **Launch agent**. Verify:
+In the Jenkins UI, go to **Nodes -> build-agent-1 -> Disconnect**, then **Launch agent**. Confirm the agent comes back online. Jenkins will run the Maven and Docker commands in the pipeline; no Maven or Docker build commands need to be run manually on the controller or agent.
 
-```bash
-sudo -u jenkins-agent docker ps
-sudo -u jenkins-agent aws sts get-caller-identity
-mvn -version
-```
+Verify the agent's AWS role separately with `sudo -u jenkins-agent aws sts get-caller-identity` on `jenkins-agent`.
 
 **Plugins** (Manage Jenkins -> Plugins): Pipeline, Git, GitHub Integration, Credentials Binding, JUnit, Pipeline: Stage View.
 
@@ -334,18 +330,7 @@ class ProductControllerTest {
 </html>
 ```
 
-Run the Maven lifecycle:
-
-```bash
-git clone https://github.com/<you>/shopeasy.git && cd shopeasy
-
-mvn clean        # delete old build output
-mvn compile      # .java -> .class
-mvn test         # run unit tests
-mvn package      # build target/shopeasy.jar
-
-java -jar target/shopeasy.jar   # open http://localhost:8080
-```
+The Jenkins pipeline below checks out this repository and runs the Maven lifecycle on the `build-agent`: clean and compile, run the unit tests, then package `target/shopeasy.jar`. Students do not run Maven commands manually; use **Build Now** in Jenkins to run these steps.
 
 ## Step 6: Dockerize and push to AWS ECR
 
@@ -365,20 +350,7 @@ Create the ECR repository (from your laptop):
 aws ecr create-repository --repository-name shopeasy --region ap-south-1
 ```
 
-Try it manually on the agent:
-
-```bash
-ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-REGION=ap-south-1
-ECR=$ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com
-
-docker build -t shopeasy:test .
-docker run -d -p 8081:8080 shopeasy:test
-
-aws ecr get-login-password --region $REGION | docker login --username AWS --password-stdin $ECR
-docker tag shopeasy:test $ECR/shopeasy:test
-docker push $ECR/shopeasy:test
-```
+Do not build or push the image manually on the agent. The Jenkins pipeline below builds the Docker image and pushes it to ECR after the Maven test and package stages succeed. The image is tagged with the Jenkins build number.
 
 **Manifests repo (`shopeasy-manifests`)**
 
