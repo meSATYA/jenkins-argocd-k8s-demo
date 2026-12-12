@@ -6,6 +6,6 @@ import org.junit.jupiter.api.Test;
 class ProductControllerTest {
     @Test
     void shouldReturnProducts() {
-        assertEquals(3, new ProductController().products().size());
+        assertEquals(4, new ProductController().products().size());
     }
 }
