@@ -1,4 +1,3 @@
-// Replace <ACCOUNT_ID> and <you> before running.
 pipeline {
     agent { label 'build-agent' }
 
@@ -7,7 +6,8 @@ pipeline {
         ECR_REGISTRY = '018096903795.dkr.ecr.ap-southeast-2.amazonaws.com'
         ECR_URI      = "${ECR_REGISTRY}/shopeasy"
         IMAGE_TAG    = "${BUILD_NUMBER}"
-        JAVA_HOME    = "/usr/lib/jvm/java-21-openjdk-amd64"
+        JAVA_HOME    = '/usr/lib/jvm/java-21-openjdk-amd64'
+        PATH         = "${JAVA_HOME}/bin:${env.PATH}"
     }
 
     stages {
@@ -17,16 +17,18 @@ pipeline {
 
         stage('Build') {
             steps {
-                dir('shopeasy') { 
-                    sh 'mvn -B clean compile' }
+                dir('shopeasy') {
+                    sh 'mvn -B clean compile'
+                }
             }
         }
 
         stage('Test') {
             steps {
-                dir('shopeasy') {  
-                    sh 'mvn -B test' }
-            }        
+                dir('shopeasy') {
+                    sh 'mvn -B test'
+                }
+            }
             post {
                 always { junit 'shopeasy/target/surefire-reports/*.xml' }
             }
@@ -34,15 +36,17 @@ pipeline {
 
         stage('Package') {
             steps {
-                dir('shopeasy') {  
-                    sh 'mvn -B package -DskipTests' }
-            }        
+                dir('shopeasy') {
+                    sh 'mvn -B package -DskipTests'
+                }
+            }
         }
 
         stage('Docker Build') {
             steps {
-                dir('shopeasy') {  
-                    sh 'docker build -t ${ECR_URI}:${IMAGE_TAG} .' }
+                dir('shopeasy') {
+                    sh 'docker build -t ${ECR_URI}:${IMAGE_TAG} .'
+                }
             }
         }
 
@@ -54,7 +58,7 @@ pipeline {
                 '''
             }
         }
-   
+
         stage('Update Manifest (GitOps)') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'github-creds',
@@ -72,11 +76,11 @@ pipeline {
                 }
             }
         }
+    }
 
     post {
         success { echo "Image ${IMAGE_TAG} built, pushed and manifest updated" }
         failure { echo 'Pipeline failed' }
         always  { sh 'docker image prune -f || true' }
     }
-  }
 }
