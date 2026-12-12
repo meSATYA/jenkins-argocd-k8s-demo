@@ -14,6 +14,6 @@ spec:
     spec:
       containers:
         - name: shopeasy
-          image: <ACCOUNT_ID>.dkr.ecr.ap-south-1.amazonaws.com/shopeasy:test
+          image: 018096903795.dkr.ecr.ap-southeast-2.amazonaws.com/shopeasy:8
           ports:
             - containerPort: 8080
