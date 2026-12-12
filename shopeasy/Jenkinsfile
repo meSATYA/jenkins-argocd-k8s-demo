@@ -55,13 +55,22 @@ pipeline {
             }
         }
 
+        stage('Deploy to kubernetes CLuster') {
+            steps {
+                sh '''
+                    aws eks get-config 
+                    kubectl apply -f shopeasy-manifests/k8s/deployment.yaml
+                    kubectl apply -f shopeasy-manifests/k8s/service.yaml
+                '''
+            }    
+        }    
         stage('Update Manifest (GitOps)') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'github-creds',
                         usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
                     sh '''
                       rm -rf manifests
-                      git clone https://${GIT_USER}:${GIT_TOKEN}@github.com/<you>/shopeasy-manifests.git manifests
+                      git clone https://${GIT_USER}:${GIT_TOKEN}@github.com/meSATYA/jenkins-argocd-k8s-demo.git manifests
                       cd manifests
                       sed -i "s|image: .*|image: ${ECR_URI}:${IMAGE_TAG}|" k8s/deployment.yaml
                       git config user.email "jenkins@demo.local"
