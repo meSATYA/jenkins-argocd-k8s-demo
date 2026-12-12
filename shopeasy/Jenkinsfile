@@ -3,7 +3,7 @@ pipeline {
     agent { label 'build-agent' }
 
     environment {
-        AWS_REGION   = 'ap-south-1'
+        AWS_REGION   = 'ap-southeast-2'
         ECR_REGISTRY = '018096903795.dkr.ecr.ap-southeast-2.amazonaws.com'
         ECR_URI      = "${ECR_REGISTRY}/shopeasy"
         IMAGE_TAG    = "${BUILD_NUMBER}"
