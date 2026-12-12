@@ -4,7 +4,7 @@ pipeline {
 
     environment {
         AWS_REGION   = 'ap-south-1'
-        ECR_REGISTRY = '<ACCOUNT_ID>.dkr.ecr.ap-south-1.amazonaws.com'
+        ECR_REGISTRY = '018096903795.dkr.ecr.ap-southeast-2.amazonaws.com'
         ECR_URI      = "${ECR_REGISTRY}/shopeasy"
         IMAGE_TAG    = "${BUILD_NUMBER}"
         JAVA_HOME    = "/usr/lib/jvm/java-21-openjdk-amd64"
