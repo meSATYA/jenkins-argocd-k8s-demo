@@ -13,7 +13,8 @@ public class ProductController {
         return List.of(
             Map.of("name", "Wireless Headphones", "price", 1999),
             Map.of("name", "Running Shoes", "price", 2999),
-            Map.of("name", "Backpack", "price", 1499)
+            Map.of("name", "Backpack", "price", 1499),
+            Map.of("name", "Iphone 17", "price", 219999)
         );
     }
 }
