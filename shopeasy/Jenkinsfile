@@ -28,7 +28,7 @@ pipeline {
                     sh 'mvn -B test' }
             }        
             post {
-                always { junit 'target/surefire-reports/*.xml' }
+                always { junit 'shopeasy/target/surefire-reports/*.xml' }
             }
         }
 
@@ -76,7 +76,6 @@ pipeline {
     }
 
     post {
-        always { junit 'shopeasy/target/surefire-reports/*.xml' }
         success { echo "Image ${IMAGE_TAG} built, pushed and manifest updated" }
         failure { echo 'Pipeline failed' }
         always  { sh 'docker image prune -f || true' }
