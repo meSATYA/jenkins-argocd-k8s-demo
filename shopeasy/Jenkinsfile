@@ -60,10 +60,10 @@ pipeline {
                 withCredentials([usernamePassword(credentialsId: 'github-creds',
                         usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
                     sh '''
-                      rm -rf manifests
-                      git clone https://${GIT_USER}:${GIT_TOKEN}@github.com/meSATYA/jenkins-argocd-k8s-demo.git
-                      cd shopeasy-manifests
-                      sed -i "s|image: .*|image: ${ECR_URI}:${IMAGE_TAG}|" k8s/deployment.yaml
+                      rm -rf gitops-repo
+                      git clone https://${GIT_USER}:${GIT_TOKEN}@github.com/meSATYA/jenkins-argocd-k8s-demo.git gitops-repo
+                      cd gitops-repo
+                      sed -i "s|image: .*|image: ${ECR_URI}:${IMAGE_TAG}|" shopeasy-manifests/k8s/deployment.yaml
                       git config user.email "jenkins@demo.local"
                       git config user.name "jenkins"
                       git commit -am "Deploy shopeasy image ${IMAGE_TAG}"
@@ -72,7 +72,6 @@ pipeline {
                 }
             }
         }
-    }
 
     post {
         success { echo "Image ${IMAGE_TAG} built, pushed and manifest updated" }
