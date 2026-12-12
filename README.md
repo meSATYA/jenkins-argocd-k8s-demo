@@ -618,3 +618,4 @@ eksctl delete cluster --name demo-eks --region ap-south-1
 aws ecr delete-repository --repository-name shopeasy --force --region ap-south-1
 # then terminate the two EC2 instances
 ```
+
