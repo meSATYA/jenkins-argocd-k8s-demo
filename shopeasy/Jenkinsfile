@@ -54,16 +54,7 @@ pipeline {
                 '''
             }
         }
-
-        stage('Deploy to kubernetes CLuster') {
-            steps {
-                sh '''
-                    aws eks get-config 
-                    kubectl apply -f shopeasy-manifests/k8s/deployment.yaml
-                    kubectl apply -f shopeasy-manifests/k8s/service.yaml
-                '''
-            }    
-        }    
+   
         stage('Update Manifest (GitOps)') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'github-creds',
